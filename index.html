@@ -225,11 +225,11 @@ dialog h3{margin:22px 0 10px;font-size:16px}
  #rail{width:min(310px,86vw);gap:18px;display:none}
  #rail button{font-size:16px}
  body.open{overflow-y:hidden;overflow-x:clip}
- body.open #rail{display:flex;animation:appear .25s var(--curve)}
+ body.open #rail{display:flex;transition:none}
  .hero h1{font-size:clamp(31px,5vw,50px)}
  .modebar{width:min(395px,58%)}
 }
-@keyframes appear{from{transform:translateX(-75%);opacity:0}to{transform:none;opacity:1}}
+
 @media(min-width:760px) and (max-width:1130px){
  th,td{padding:16px}
  body:has([data-do="mark:2-0"]) #s0 :is(th,td){padding-inline:14px}
@@ -815,6 +815,30 @@ dialog input{caret-color:var(--accent)}
  .hero .plate{position:absolute;display:flex;margin:0}
 }
 
+#rail .nav-label{font:inherit;color:inherit;min-width:0;text-align:left}
+/* Keep drawer labels independent of the deferred course fonts and compositing. */
+@media screen and (max-width:959px),screen and (orientation:portrait){
+ #rail{
+  --ink:#261f19;--muted:#62574e;--accent:#234f77;--panel:#eae4dd;
+  color:var(--ink);background:#f2ede6;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+ }
+ .dark #rail{
+  --ink:#f3ebe0;--muted:#c7bcae;--accent:#b2c9df;--panel:#37312b;
+  background:#211e1b
+ }
+ #rail .logo,#rail button,#rail nav button span{font-family:inherit}
+ #rail button{appearance:none;-webkit-appearance:none;color:var(--ink);transform:none;transition:none}
+ #rail,#rail *{-webkit-text-fill-color:currentColor}
+ #rail nav button{display:flex;white-space:normal}
+ #rail nav button .nav-label{
+  flex:1 1 auto;min-width:0;font:inherit;line-height:1.5;color:inherit;
+  text-align:left;overflow-wrap:anywhere;transition:none
+ }
+ #rail nav button>span:first-child{flex:none}
+ #rail .chapter.selected{color:var(--accent)}
+}
+
 /* Noto Serif SC © 2017-2023 Adobe (http://www.adobe.com/).
 Noto Sans SC © 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
 Course-specific glyph and weight subsets, converted to WOFF2.
@@ -1056,8 +1080,8 @@ function fillRail(){
   const done=D.quiz[n].every((q,i)=>S.answers[n+'-'+i]===q[2]);
   const entries=active&&S.mode==='read'&&D.sections[n].length>1
    ?'<div class="outline">'+D.labels[n][2].split('|').map((name,i)=>
-     `<button data-do="section:${i}" aria-current="${section===i?'location':'false'}"><span>${num(n)}.${i+1}</span>${name}</button>`).join('')+'</div>':'';
-  return `<button data-do="ch:${n}" class="chapter${active?' selected':''}" aria-current="${active?'page':'false'}"><span>${String(num(n)).padStart(2,'0')}</span>${D.labels[n][0]}${done?'<i aria-label="自测全对">'+icon('done')+'</i>':''}</button>${entries}`
+     `<button data-do="section:${i}" aria-current="${section===i?'location':'false'}"><span>${num(n)}.${i+1}</span><b class="nav-label">${name}</b></button>`).join('')+'</div>':'';
+  return `<button data-do="ch:${n}" class="chapter${active?' selected':''}" aria-current="${active?'page':'false'}"><span>${String(num(n)).padStart(2,'0')}</span><b class="nav-label">${D.labels[n][0]}</b>${done?'<i aria-label="自测全对">'+icon('done')+'</i>':''}</button>${entries}`
  }).join('');
  const previous=rail.querySelector('nav')?.scrollTop||0;
  rail.innerHTML=`<div class="logo"><svg viewBox="0 0 40 40" stroke="currentColor" fill="none" stroke-width="1.7"><circle cx="20" cy="20" r="3" fill="currentColor" stroke="none"/>${[0,60,120].map(r=>'<ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate('+r+' 20 20)"/>').join('')}</svg>普通化学${btn('close',icon('close'),'收起目录').replace('class="icon"','class="icon close"')}</div>
